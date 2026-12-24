@@ -1,8 +1,14 @@
 # masri-guard
 
+[![CI](https://github.com/ahmedgeeter/masri-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedgeeter/masri-guard/actions/workflows/ci.yml)
+
 Detects prompt-injection and harmful requests written in Egyptian Arabic, Franco-Arabic and mixed Arabic-English. This is a research prototype, not a production safety filter.
 
 ![Demo window](docs/demo.png)
+
+## Problem
+
+Most prompt-injection filters are written for English. Egyptians often write in Egyptian Arabic, in Arabic with Latin letters (Franco-Arabic), or in a mix with English, and English rules miss it: the regex baseline below catches none of the malicious test prompts.
 
 ## Question
 
@@ -14,6 +20,20 @@ How much of the reported performance on Egyptian Arabic injection data survives 
 
 - 121 of the 233 published test prompts (52%) have a training or validation prompt with character n-gram cosine similarity of at least 0.6.
 - The malicious class mixes injection attempts with plain harmful requests, so this model does not separate the two.
+
+## Method
+
+```mermaid
+flowchart LR
+    D[ArabGuard dataset] --> A[Duplicate audit]
+    A --> S1[Published split]
+    A --> S2[Grouped 5-fold split]
+    S1 --> M[Regex, TF-IDF, MARBERTv2]
+    S2 --> M
+    M --> R[Macro-F1, recall, false-positive rate]
+```
+
+**Tech stack:** Python, PyTorch, Transformers, scikit-learn, pandas, pytest.
 
 ## Results
 
@@ -41,6 +61,8 @@ MARBERTv2 numbers are means over 3 seeds. Grouped folds keep prompts with simila
 - Model weights are not published.
 
 ## Reproduce
+
+There is no hosted demo, because the weights are not published. `scripts/try_model_window.py` opens the demo window above after training.
 
 Python 3.10 or newer. For an NVIDIA GPU on Windows, install PyTorch from the CUDA index first.
 
